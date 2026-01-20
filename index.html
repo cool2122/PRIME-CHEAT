@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRIME GHOST CYBERPANEL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* --- CYBERPUNK THEME RESTORED --- */
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-red: #ff003c; /* For Admin */
+            --bg-color: #050505;
+            --card-bg: rgba(10, 10, 15, 0.85);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; user-select: none; }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--bg-color);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            overflow-x: hidden;
+            transition: 0.5s;
+        }
+
+        /* Admin Mode Class */
+        body.admin-mode {
+            background-image: 
+                linear-gradient(rgba(255, 0, 60, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 60, 0.05) 1px, transparent 1px);
+        }
+
+        /* HEADER & GLITCH TEXT */
+        .header { margin: 40px 0; text-align: center; }
+
+        .title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-blue);
+            animation: flicker 2s infinite alternate;
+        }
+
+        body.admin-mode .title { text-shadow: 0 0 20px var(--neon-red); color: var(--neon-red); }
+
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: 0.5; }
+        }
+
+        /* HUD STATS */
+        .hud-display {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 50px;
+            border: 1px solid var(--neon-blue);
+            padding: 15px 30px;
+            background: rgba(0,0,0,0.8);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+            transition: 0.5s;
+        }
+
+        body.admin-mode .hud-display { border-color: var(--neon-red); box-shadow: 0 0 15px var(--neon-red); }
+
+        .stat-val { font-family: 'Share Tech Mono'; font-size: 1.8rem; color: var(--neon-blue); font-weight: bold; }
+        body.admin-mode .stat-val { color: var(--neon-red); }
+
+        /* GRID & CARDS */
+        .container { width: 90%; max-width: 1200px; padding-bottom: 100px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid #333;
+            padding: 25px;
+            position: relative;
+            transition: 0.3s;
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: var(--neon-blue); box-shadow: 0 0 20px rgba(0, 243, 255, 0.3); }
+        body.admin-mode .card:hover { border-color: var(--neon-red); box-shadow: 0 0 20px rgba(255, 0, 60, 0.4); }
+
+        .card h3 { font-size: 1.5rem; margin-bottom: 5px; color: #fff; }
+
+        /* BUTTONS */
+        .cyber-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .cyber-btn:hover { background: var(--neon-blue); color: #000; box-shadow: 0 0 25px var(--neon-blue); }
+        
+        /* Admin Button Styles */
+        body.admin-mode .cyber-btn { border-color: var(--neon-red); color: var(--neon-red); }
+        body.admin-mode .cyber-btn:hover { background: var(--neon-red); color: white; box-shadow: 0 0 25px var(--neon-red); }
+
+        /* OUTPUT TERMINAL */
+        .terminal-output {
+            margin-top: 15px;
+            background: #000;
+            border: 1px dashed #444;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.2rem;
+            color: var(--neon-pink);
+        }
+
+        /* ADMIN MODAL */
+        .modal {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 9999;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-panel {
+            background: #111; padding: 50px;
+            border: 2px solid var(--neon-red);
+            box-shadow: 0 0 50px rgba(255, 0, 60, 0.3);
+            text-align: center; width: 400px;
+        }
+
+        .cyber-input {
+            width: 100%; background: #000; border: 1px solid #555;
+            color: var(--neon-red); padding: 15px; margin-bottom: 20px;
+            font-family: 'Orbitron'; text-align: center; font-size: 1.2rem;
+        }
+
+        /* Floating Admin Trigger */
+        .admin-trigger {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #000; border: 1px solid #333; color: #555;
+            padding: 10px 20px; cursor: pointer; font-family: 'Share Tech Mono';
+            transition: 0.3s;
+        }
+        .admin-trigger:hover { color: #fff; border-color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="title" id="main-title">PRIME <span style="color:var(--neon-blue)">GHOST</span></div>
+        <p style="letter-spacing: 5px; color: #aaa; font-size: 0.8rem;">SYSTEM VERSION 3.0</p>
+    </div>
+
+    <div class="hud-display">
+        <div>
+            <div style="font-size: 0.8rem; color:#aaa;">ACCOUNT TYPE</div>
+            <div class="stat-val" id="acc-type" style="font-size: 1.2rem;">USER</div>
+        </div>
+        <div style="margin-left: 40px; border-left: 1px solid #444; padding-left: 40px;">
+            <div style="font-size: 0.8rem; color:#aaa;">CREDITS</div>
+            <div class="stat-val" id="user-credits">100</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="grid">
+
+            <div class="card">
+                <h3>HG CHEAT</h3>
+                <p style="color:#888; margin-bottom:10px;">KEY: PRIME HG</p>
+                <div style="color:#fff;" class="cost-label">COST: 100 CR</div>
+                <button class="cyber-btn" onclick="processKey('HG CHEAT', 'PRIME HG', 'out-hg')">GENERATE</button>
+                <div class="terminal-output" id="out-hg">WAITING...</div>
+            </div>
+
+            <div class="card">
+                <h3>DRIP CLIENT</h3>
+                <p style="color:#888; margin-bottom:10px;">KEY: PRIME DRIP</p>
+                <div style="color:#fff;" class="cost-label">COST: 100 CR</div>
+                <button class="cyber-btn" onclick="processKey('DRIP CLIENT', 'PRIME DRIP', 'out-drip')">GENERATE</button>
+                <div class="terminal-output" id="out-drip">WAITING...</div>
+            </div>
+
+            <div class="card">
+                <h3>PRIME HOOK</h3>
+                <p style="color:#888; margin-bottom:10px;">KEY: PRIME CHEAT</p>
+                <div style="color:#fff;" class="cost-label">COST: 100 CR</div>
+                <button class="cyber-btn" onclick="processKey('PRIME HOOK', 'PRIME CHEAT', 'out-hook')">GENERATE</button>
+                <div class="terminal-output" id="out-hook">WAITING...</div>
+            </div>
+
+            <div class="card">
+                <h3>PATAO TEAM</h3>
+                <p style="color:#888; margin-bottom:10px;">KEY: PRIME PATAO</p>
+                <div style="color:#fff;" class="cost-label">COST: 100 CR</div>
+                <button class="cyber-btn" onclick="processKey('PATAO TEAM', 'PRIME PATAO', 'out-patao')">GENERATE</button>
+                <div class="terminal-output" id="out-patao">WAITING...</div>
+            </div>
+
+            <div class="card">
+                <h3>BR MODZ</h3>
+                <p style="color:#888; margin-bottom:10px;">KEY: PRIME BR</p>
+                <div style="color:#fff;" class="cost-label">COST: 100 CR</div>
+                <button class="cyber-btn" onclick="processKey('BR MODZ', 'PRIME BR', 'out-br')">GENERATE</button>
+                <div class="terminal-output" id="out-br">WAITING...</div>
+            </div>
+
+        </div>
+    </div>
+
+    <button class="admin-trigger" onclick="toggleModal()">ADMIN LOGIN</button>
+
+    <div class="modal" id="admin-modal">
+        <div class="login-panel">
+            <h2 style="color: var(--neon-red); margin-bottom: 20px;">RESTRICTED ACCESS</h2>
+            <input type="password" id="admin-key" class="cyber-input" placeholder="ENTER GHOST KEY">
+            <button class="cyber-btn" style="border-color:var(--neon-red); color:var(--neon-red);" onclick="verifyAdmin()">UNLOCK GOD MODE</button>
+            <div id="admin-msg" style="margin-top:15px; color:red; font-size:0.9rem;"></div>
+            <button onclick="toggleModal()" style="background:none; border:none; color:#555; margin-top:20px; cursor:pointer;">CANCEL</button>
+        </div>
+    </div>
+
+    <script>
+        /* --- SYSTEM CORE --- */
+        let credits = 100;
+        let isAdmin = false; // By default normal user
+        const ADMIN_PASS = "PRIME GHOST";
+
+        function processKey(name, fixedKey, outId) {
+            const output = document.getElementById(outId);
+            
+            // CHECK IF ADMIN OR USER
+            if (!isAdmin) {
+                // USER LOGIC (Requires Credits)
+                if (credits < 100) {
+                    output.innerText = "INSUFFICIENT FUNDS";
+                    output.style.color = "red";
+                    return;
+                }
+                credits -= 100;
+                document.getElementById('user-credits').innerText = credits;
+            }
+
+            // GENERATION ANIMATION
+            output.innerText = "BYPASSING...";
+            output.style.color = isAdmin ? "var(--neon-red)" : "var(--neon-blue)";
+            
+            setTimeout(() => {
+                output.innerText = fixedKey;
+                // Extra glow for admin
+                if(isAdmin) output.style.textShadow = "0 0 10px red";
+                else output.style.textShadow = "none";
+            }, isAdmin ? 300 : 1000); // Admin is faster
+        }
+
+        /* --- ADMIN LOGIC --- */
+        function toggleModal() {
+            const m = document.getElementById('admin-modal');
+            m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+            document.getElementById('admin-key').value = "";
+            document.getElementById('admin-msg').innerText = "";
+        }
+
+        function verifyAdmin() {
+            const input = document.getElementById('admin-key').value;
+            if (input === ADMIN_PASS) {
+                activateGodMode();
+                toggleModal();
+            } else {
+                document.getElementById('admin-msg').innerText = "INVALID KEY. ACCESS DENIED.";
+            }
+        }
+
+        function activateGodMode() {
+            isAdmin = true;
+            
+            // Visual Changes
+            document.body.classList.add('admin-mode');
+            document.getElementById('acc-type').innerText = "ADMIN / GOD";
+            document.getElementById('acc-type').style.color = "var(--neon-red)";
+            
+            document.getElementById('user-credits').innerText = "∞"; // Infinite Symbol
+            document.getElementById('main-title').innerHTML = "SYSTEM <span style='color:var(--neon-red)'>UNLOCKED</span>";
+
+            // Update all Cost Labels
+            const costs = document.querySelectorAll('.cost-label');
+            costs.forEach(c => {
+                c.innerText = "COST: FREE (ADMIN)";
+                c.style.color = "var(--neon-red)";
+            });
+
+            // Hide Admin Login Button
+            document.querySelector('.admin-trigger').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
